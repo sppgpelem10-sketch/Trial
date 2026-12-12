@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Multi-Thinking</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 16px; margin: 0; }
+    textarea { width: 100%; height: 110px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 10px; box-sizing: border-box; font-size: 14px; }
+    button { width: 100%; margin-top: 10px; padding: 12px; background: #22c55e; color: #052e16; font-weight: 700; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    button:disabled { background: #475569; color: #94a3b8; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 14px; white-space: pre-wrap; font-size: 13.5px; line-height: 1.5; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+    .b1 { background: #1d4ed8; color: #dbeafe; }
+    .b2 { background: #b45309; color: #fef3c7; }
+    .b3 { background: #15803d; color: #dcfce7; }
+  </style>
+</head>
+<body>
+  <h3 style="margin-top:0;">AI Multi-Thinking Analisator</h3>
+  <textarea id="topik" placeholder="Tulis masalah, ide, atau kode yang mau dianalisis..."></textarea>
+  <button id="btn" onclick="jalankan()">Analisis 3 Tahap</button>
+
+  <div id="hasil"></div>
+
+  <script>
+    async function jalankan() {
+      const topik = document.getElementById('topik').value.trim();
+      if (!topik) return;
+      const btn = document.getElementById('btn');
+      const hasil = document.getElementById('hasil');
+      btn.disabled = true;
+      btn.innerText = 'Sedang berpikir 3 tahap...';
+      hasil.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topik })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        hasil.innerHTML = `
+          <div class="card"><span class="badge b1">TAHAP 1: ANALIS (GROQ 70B)</span>\n${data.tahap1}</div>
+          <div class="card"><span class="badge b2">TAHAP 2: KRITIKUS (GROQ 8B)</span>\n${data.tahap2}</div>
+          <div class="card"><span class="badge b3">TAHAP 3: KESIMPULAN AKHIR (GEMINI)</span>\n${data.tahap3}</div>
+        `;
+      } catch (e) {
+        hasil.innerHTML = `<div class="card" style="border-color:#ef4444;color:#fca5a5;">Error: ${e.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Analisis 3 Tahap';
+      }
+    }
+  </script>
+</body>
+</html>
